@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0 viewport-fit=cover">
+    <title>Digital Income Nepal | Register</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .container { max-width: 500px; width: 100%; }
+        .welcome-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 32px; padding: 40px 30px; text-align: center; color: white; margin-bottom: 24px; box-shadow: 0 20px 35px -10px rgba(0,0,0,0.3); }
+        .welcome-card h1 { font-size: 32px; margin-bottom: 12px; }
+        .welcome-card p { font-size: 16px; opacity: 0.9; }
+        .emoji-big { font-size: 64px; margin-bottom: 16px; }
+        .register-card { background: white; border-radius: 32px; padding: 32px 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+        .register-card h2 { font-size: 24px; color: #1e293b; text-align: center; }
+        .register-card .sub { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 28px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+        .form-group input { width: 100%; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 16px; font-size: 16px; }
+        .form-group input:focus { outline: none; border-color: #667eea; }
+        .row-2 { display: flex; gap: 15px; }
+        .row-2 .form-group { flex: 1; }
+        .register-btn { width: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 16px; font-size: 18px; font-weight: 600; border-radius: 40px; cursor: pointer; margin-top: 10px; }
+        .terms { text-align: center; font-size: 12px; color: #94a3b8; margin-top: 20px; }
+        .success-message { background: #10b981; color: white; padding: 20px; border-radius: 20px; text-align: center; margin-top: 20px; display: none; }
+        .success-message.show { display: block; }
+        .error-message { color: #ef4444; font-size: 13px; margin-top: 6px; display: none; }
+        .error-message.show { display: block; }
+        .users-list { background: white; border-radius: 32px; padding: 20px; margin-top: 24px; display: none; }
+        .users-list h3 { font-size: 18px; margin-bottom: 15px; border-left: 4px solid #667eea; padding-left: 12px; }
+        .user-item { padding: 10px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        .footer { text-align: center; margin-top: 20px; color: #94a3b8; font-size: 11px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="welcome-card">
+        <div class="emoji-big">🚀💰</div>
+        <h1>Welcome to Digital Income Nepal</h1>
+        <p>नेपालमा Online कमाइको सम्पूर्ण जानकारी<br>तपाईंको सफलताको पहिलो कदम</p>
+    </div>
+
+    <div class="register-card">
+        <h2>✨ Register Now ✨</h2>
+        <div class="sub">फ्रि वेबिनार र टिप्स पाउनको लागि रजिस्टर गर्नुहोस्</div>
+        <form id="registerForm">
+            <div class="row-2">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="firstName" placeholder="e.g., Ram" required>
+                    <div class="error-message" id="firstNameError">First Name आवश्यक छ</div>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="lastName" placeholder="e.g., Sharma" required>
+                    <div class="error-message" id="lastNameError">Last Name आवश्यक छ</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="your@email.com" required>
+                <div class="error-message" id="emailError">सही Email हाल्नुहोस्</div>
+            </div>
+            <button type="submit" class="register-btn">📝 Register Now →</button>
+        </form>
+        <div class="terms">🔒 तपाईंको जानकारी सुरक्षित राखिनेछ | कुनै स्प्याम छैन</div>
+    </div>
+
+    <div class="success-message" id="successMessage">
+        🎉 धन्यवाद! <strong id="userName"></strong>, तपाईंको रजिस्ट्रेसन सफल भयो।
+    </div>
+
+    <div class="users-list" id="usersList">
+        <h3>📋 हालै रजिस्टर गर्नेहरू</h3>
+        <div id="userListContent"></div>
+    </div>
+
+    <div class="footer">Digital Income Nepal | Learn, Earn & Grow</div>
+</div>
+
+<script>
+    let registeredUsers = [];
+    function loadUsers() { const saved = localStorage.getItem('digitalIncomeUsers'); if (saved) { registeredUsers = JSON.parse(saved); updateUsersList(); } }
+    function saveUsers() { localStorage.setItem('digitalIncomeUsers', JSON.stringify(registeredUsers)); }
+    function updateUsersList() { if (registeredUsers.length > 0) { document.getElementById('usersList').style.display = 'block'; const content = document.getElementById('userListContent'); let html = ''; const recentUsers = registeredUsers.slice(-5); for (let i = recentUsers.length - 1; i >= 0; i--) { const user = recentUsers[i]; html += `<div class="user-item">🎉 ${user.firstName} ${user.lastName} joined • ${user.date}</div>`; } content.innerHTML = html; } }
+    function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        document.getElementById('firstNameError').classList.remove('show');
+        document.getElementById('lastNameError').classList.remove('show');
+        document.getElementById('emailError').classList.remove('show');
+        let isValid = true;
+        if (firstName === '') { document.getElementById('firstNameError').classList.add('show'); isValid = false; }
+        if (lastName === '') { document.getElementById('lastNameError').classList.add('show'); isValid = false; }
+        if (email === '' || !isValidEmail(email)) { document.getElementById('emailError').classList.add('show'); isValid = false; }
+        if (!isValid) return;
+        const now = new Date();
+        registeredUsers.push({ firstName, lastName, email, date: `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`, timestamp: now.getTime() });
+        saveUsers();
+        updateUsersList();
+        document.getElementById('userName').innerHTML = `${firstName} ${lastName}`;
+        document.getElementById('successMessage').classList.add('show');
+        document.getElementById('firstName').value = '';
+        document.getElementById('lastName').value = '';
+        document.getElementById('email').value = '';
+        setTimeout(() => { document.getElementById('successMessage').classList.remove('show'); }, 4000);
+    });
+    loadUsers();
+</script>
+</body>
+</html>
